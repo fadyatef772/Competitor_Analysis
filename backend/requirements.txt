@@ -1,0 +1,51 @@
+# ── Web framework ─────────────────────────────────────────────────────────────
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# ── Settings & validation ─────────────────────────────────────────────────────
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# ── Auth (Supabase JWT verification) ─────────────────────────────────────────
+python-jose[cryptography]==3.3.0
+
+# ── Supabase ─────────────────────────────────────────────────────────────────
+supabase==2.10.0
+httpx==0.27.2
+
+# ── Scraping (preserved from original project) ────────────────────────────────
+instaloader==4.13.1
+
+# ── NLP / Sentiment ───────────────────────────────────────────────────────────
+nltk==3.9.1
+langdetect==1.0.9
+
+# ── Image analysis (optional but supported) ──────────────────────────────────
+opencv-python-headless==4.10.0.84
+numpy==2.2.1
+
+# ── AI / LLM (groq = free tier for dev; anthropic = production) ──────────────
+anthropic==0.42.0
+groq==0.12.0
+
+# ── v2: Arabic NLP (optional — graceful fallback without) ────────────────────
+# transformers>=4.40.0         # AraBERT (aubmindlab/bert-base-arabertv02)
+# torch>=2.2.0                 # required by transformers
+# sentence-transformers>=3.0.0 # multilingual text embeddings
+# camel-tools>=1.5.0           # Egyptian Arabic morphology + dialect detection
+
+# ── v2: Visual intelligence (optional) ───────────────────────────────────────
+# Pillow>=10.0.0               # image processing
+# openai-clip @ git+https://github.com/openai/CLIP.git  # visual embeddings
+
+# ── Rate limiting ─────────────────────────────────────────────────────────────
+slowapi==0.1.9
+
+# ── Observability ─────────────────────────────────────────────────────────────
+structlog==24.4.0
+
+# ── Dev / lint ───────────────────────────────────────────────────────────────
+ruff==0.8.4
+pytest==8.3.4
+pytest-asyncio==0.25.0
