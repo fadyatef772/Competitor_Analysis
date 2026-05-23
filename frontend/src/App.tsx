@@ -20,6 +20,9 @@ import { PersonasPage } from "./pages/PersonasPage";
 import { CollectionsPage } from "./pages/CollectionsPage";
 import { NicheScannerPage } from "./pages/NicheScannerPage";
 
+// v3 connected ecosystem
+import { InstagramIntelPage } from "./pages/InstagramIntelPage";
+
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
@@ -77,6 +80,7 @@ export default function App() {
         <Route path="/competitor" element={<CompetitorPage />} />
         <Route path="/competitor/:username" element={<CompetitorDetailPage />} />
         <Route path="/niche" element={<NicheScannerPage />} />
+        <Route path="/instagram" element={<InstagramIntelPage />} />
         <Route path="/collections" element={<CollectionsPage />} />
 
         {/* Detail pages */}

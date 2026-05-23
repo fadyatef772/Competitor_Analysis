@@ -79,3 +79,16 @@ export const nicheApi = {
   start: (data: { niche: string; input_type?: string; input_value?: string }) =>
     apiClient.post("/api/niche", data),
 };
+
+export const promptsApi = {
+  generate: (data: {
+    caption: string;
+    hook_type: string;
+    hook_text: string;
+    emotional_triggers: string[];
+    why_it_worked: string;
+    username: string;
+    niche?: string;
+    viral_score?: number;
+  }) => apiClient.post("/api/prompts/generate", data),
+};

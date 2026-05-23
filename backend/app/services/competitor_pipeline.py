@@ -9,11 +9,16 @@ to:
   - hook_library         (extracted reusable hooks)
   - trend_alerts         (market signals detected)
   - audience_personas    (LLM-synthesised audience archetype)
+
+Scraping is delegated to ``IGScraperFacade`` (Playwright → instaloader → mock)
+so this pipeline benefits from the same multi-strategy reliability as the
+``/api/instagram/*`` router.
 """
 
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
+from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.db.repositories.cache import CacheRepository
 from app.db.repositories.competitor import CompetitorRepository
@@ -32,7 +37,7 @@ from app.services.insights.generator import InsightsGenerator
 from app.services.intelligence.persona_extractor import PersonaExtractor
 from app.services.intelligence.reverse_engineer import ReverseEngineer
 from app.services.intelligence.trend_detector import TrendDetector
-from app.services.scraping.instagram_scraper import InstagramScraper
+from app.services.scraping.facade import IGScraperFacade
 
 logger = get_logger("competitor_pipeline")
 
@@ -41,22 +46,22 @@ async def run_competitor_analysis(analysis_id: str, username: str, user_id: str)
     client = await get_service_client()
     repo = CompetitorRepository(client)
     cache_repo = CacheRepository(client)
+    settings = get_settings()
 
     try:
         await repo.update_status(analysis_id, status="scraping")
 
-        scraper = InstagramScraper(cache=cache_repo)
-        settings = scraper.settings
-        profile = await scraper.scrape_profile(
+        facade = IGScraperFacade(cache=cache_repo, max_workers=3)
+        profile = await facade.scrape_profile(
             username,
             post_limit=settings.brand_posts_limit,
             include_comments=True,
         )
 
-        if not profile:
+        if not profile or not profile.get("success"):
             await repo.update_status(
                 analysis_id, status="failed",
-                error_message=f"Could not fetch profile for @{username}",
+                error_message=f"Could not fetch profile for @{username} (source={profile.get('source','none') if profile else 'none'})",
             )
             return
 

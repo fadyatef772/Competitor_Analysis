@@ -14,20 +14,28 @@ python-jose[cryptography]==3.3.0
 supabase==2.10.0
 httpx==0.27.2
 
-# ── Scraping (preserved from original project) ────────────────────────────────
+# ── Scraping ─────────────────────────────────────────────────────────────────
 instaloader==4.13.1
+playwright==1.49.0
 
 # ── NLP / Sentiment ───────────────────────────────────────────────────────────
 nltk==3.9.1
 langdetect==1.0.9
 
-# ── Image analysis (optional but supported) ──────────────────────────────────
-opencv-python-headless==4.10.0.84
+# ── Image analysis ────────────────────────────────────────────────────────────
+Pillow==11.0.0
+# numpy + opencv re-enabled in v2 (Dockerfile now uses Debian-slim with glibc wheels)
 numpy==2.2.1
+opencv-python-headless==4.10.0.84
 
 # ── AI / LLM (groq = free tier for dev; anthropic = production) ──────────────
 anthropic==0.42.0
 groq==0.12.0
+# Google Gemini SDK — vision + text + embeddings.  Pinned to the last 0.8.x
+# release because google-genai >= 2.x requires httpx>=0.28 which conflicts
+# with supabase 2.10.0 (httpx<0.28).  When supabase loosens that pin we can
+# migrate to google-genai 2.x.
+google-generativeai==0.8.3
 
 # ── v2: Arabic NLP (optional — graceful fallback without) ────────────────────
 # transformers>=4.40.0         # AraBERT (aubmindlab/bert-base-arabertv02)

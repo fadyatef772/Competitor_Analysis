@@ -441,3 +441,84 @@ def _build_mock_posts(username: str, post_count: int) -> List[Dict[str, Any]]:
             "comments": _COMMENTS[i % len(_COMMENTS)],
         })
     return posts
+
+
+# ---------------------------------------------------------------------------
+# Additional mocks used by IGScraperFacade as last-resort fallbacks.
+# These intentionally return well-shaped but deterministic data so the
+# pipeline never crashes during local development without IG credentials.
+# ---------------------------------------------------------------------------
+
+def get_mock_post(url_or_shortcode: str) -> Dict[str, Any]:
+    """Build a single canonical post dict from a URL or shortcode."""
+    import re
+    m = re.search(r"instagram\.com/(?:p|reel|tv)/([A-Za-z0-9_-]+)", url_or_shortcode or "")
+    shortcode = m.group(1) if m else (url_or_shortcode or "DEMO00000")[:11]
+    username = "demo_egypt_brand"
+    posts = _build_mock_posts(username, post_count=1)
+    if not posts:
+        return {
+            "success":      True,
+            "url":          f"https://www.instagram.com/p/{shortcode}/",
+            "shortcode":    shortcode,
+            "username":     username,
+            "caption":      "ديمو بوست — مفيش بيانات حقيقية",
+            "likes":        0,
+            "comments_count": 0,
+            "content_type": "image",
+            "is_video":     False,
+        }
+    p = posts[0]
+    return {
+        "success":         True,
+        "url":             f"https://www.instagram.com/p/{shortcode}/",
+        "shortcode":       shortcode,
+        "post_id":         p["post_id"],
+        "content_type":    "video" if p.get("is_video") else "image",
+        "caption":         p["caption"],
+        "hashtags":        [],
+        "mentions":        [],
+        "image_url":       p.get("image_url"),
+        "thumbnail_url":   p.get("image_url"),
+        "video_url":       None,
+        "likes":           p["likes"],
+        "comments_count":  p["comments_count"],
+        "views":           0,
+        "posted_at":       p["timestamp"],
+        "username":        username,
+        "followers":       8500,
+        "engagement_rate": round(p["likes"] / 8500 * 100, 4),
+        "viral_score":     50.0,
+        "audio_name":      None,
+        "location":        p.get("location"),
+        "is_verified":     False,
+        "is_sponsored":    False,
+        "comments":        p.get("comments", []),
+    }
+
+
+def get_mock_niche_brands(niche: str, *, limit: int = 10) -> List[Dict[str, Any]]:
+    """Return a deterministic small list of brand-shaped dicts for a niche."""
+    import random
+    rng = random.Random(hash((niche or "default").lower()))
+    base_names = [
+        "cairoloom",     "nile_threads",   "alex_atelier",   "soug_eg",
+        "habibi_basics", "maadi_market",   "korba_kids",     "zamalek_studio",
+        "delta_denim",   "sahara_silks",   "redseaboards",   "fayoum_finds",
+    ]
+    rng.shuffle(base_names)
+    brands: List[Dict[str, Any]] = []
+    for i, name in enumerate(base_names[:limit]):
+        avg_likes = rng.randint(800, 6500)
+        followers = rng.randint(5_000, 250_000)
+        brands.append({
+            "username":         name,
+            "total_engagement": avg_likes * 5,
+            "post_count":       5,
+            "hashtag_sources":  [niche.lower(), f"{niche.lower()}egypt"],
+            "avg_likes":        float(avg_likes),
+            "followers":        followers,
+            "rank_score":       round(avg_likes * (1 + min(followers / 100_000, 1.0)), 2),
+        })
+    brands.sort(key=lambda x: x["rank_score"], reverse=True)
+    return brands

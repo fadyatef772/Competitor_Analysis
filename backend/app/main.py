@@ -17,7 +17,7 @@ from app.core.exceptions import (
 )
 from app.core.logging import configure_logging, get_logger
 from app.middleware.logging import RequestLoggingMiddleware
-from app.routers import auth, brands, collections, competitor, health, jobs, niche, personas, trends, viral
+from app.routers import auth, brands, collections, competitor, health, instagram, jobs, niche, personas, prompts, trends, viral
 
 
 @asynccontextmanager
@@ -32,7 +32,25 @@ async def lifespan(app: FastAPI):
         version="1.0.0",
         ai_insights=settings.use_ai_insights,
     )
+
+    # ── Eager browser pool ────────────────────────────────────────────────
+    # Launch Chromium once at startup so every scraping request reuses the
+    # same browser via fresh BrowserContexts (~50ms vs ~1-3s cold launch).
+    # Falls open if playwright is unavailable — the facade then drops back
+    # to instaloader/mock automatically.
+    from app.services.scraping.browser_pool import browser_pool
+    try:
+        await browser_pool.start()
+    except Exception as exc:  # pragma: no cover — pool already fails open
+        logger.warning("browser_pool_start_skipped", error=str(exc))
+
     yield
+
+    # ── Shutdown ──────────────────────────────────────────────────────────
+    try:
+        await browser_pool.stop()
+    except Exception as exc:  # pragma: no cover
+        logger.warning("browser_pool_stop_error", error=str(exc))
     logger.info("app_stopping")
 
 
@@ -87,6 +105,8 @@ def create_app() -> FastAPI:
     app.include_router(personas.router)
     app.include_router(collections.router)
     app.include_router(niche.router)
+    app.include_router(prompts.router)
+    app.include_router(instagram.router)
 
     @app.get("/")
     async def root():

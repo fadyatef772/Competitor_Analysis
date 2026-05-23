@@ -4,6 +4,7 @@ import {
   collectionsApi,
   nicheApi,
   personasApi,
+  promptsApi,
   trendsApi,
   viralApi,
 } from "@/services/api/intelligence";
@@ -223,5 +224,23 @@ export function useStartNicheScan() {
       toast.success("Niche scan started");
     },
     onError: () => toast.error("Failed to start scan"),
+  });
+}
+
+// ── Prompt Lab ────────────────────────────────────────────────────────────
+
+export function useGeneratePrompts() {
+  return useMutation({
+    mutationFn: (data: {
+      caption: string;
+      hook_type: string;
+      hook_text: string;
+      emotional_triggers: string[];
+      why_it_worked: string;
+      username: string;
+      niche?: string;
+      viral_score?: number;
+    }) => promptsApi.generate(data).then((r) => r.data),
+    onError: () => toast.error("Failed to generate prompts"),
   });
 }

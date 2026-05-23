@@ -29,11 +29,22 @@ class Settings(BaseSettings):
     instagram_username: Optional[str] = None
     instagram_password: Optional[str] = None
 
-    # LLM provider — "groq" (free) or "anthropic" (production); auto-detected if empty
+    # LLM provider — "groq" | "anthropic" | "gemini"; auto-detected if empty
     llm_provider: Optional[str] = None
     groq_api_key: Optional[str] = None
     # Anthropic
     anthropic_api_key: Optional[str] = None
+    # Google Gemini — used for vision + embeddings in Stage E
+    gemini_api_key: Optional[str] = None
+    gemini_text_model:      str = "gemini-1.5-flash"
+    gemini_vision_model:    str = "gemini-1.5-flash"
+    gemini_embedding_model: str = "models/text-embedding-004"  # 768-dim
+    gemini_embedding_dim:   int = 768
+
+    # Pgvector column width — used to right-pad shorter embeddings.  The
+    # ``viral_posts.embedding`` and ``viral_posts.visual_embedding`` columns
+    # are vector(1536).  Set this lower only if you change the column width.
+    pgvector_dim: int = 1536
 
     # Rate limiting
     rate_limit_per_minute: int = 60
@@ -78,7 +89,7 @@ class Settings(BaseSettings):
 
     @property
     def use_ai_insights(self) -> bool:
-        return bool(self.groq_api_key or self.anthropic_api_key)
+        return bool(self.groq_api_key or self.anthropic_api_key or self.gemini_api_key)
 
 
 @lru_cache(maxsize=1)

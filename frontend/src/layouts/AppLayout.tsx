@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Activity,
   BookMarked,
+  Brain,
   Briefcase,
   Flame,
   LayoutDashboard,
@@ -22,7 +23,7 @@ const NAV_GROUPS = [
     label: "Command Center",
     items: [
       { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-      { to: "/jobs", label: "Scrape Jobs", icon: Briefcase, end: false },
+      { to: "/jobs", label: "Intel Center", icon: Briefcase, end: false },
     ],
   },
   {
@@ -37,6 +38,7 @@ const NAV_GROUPS = [
   {
     label: "Discover",
     items: [
+      { to: "/instagram", label: "Instagram Intel", icon: Brain, end: false },
       { to: "/competitor", label: "Competitor Intel", icon: TrendingUp, end: false },
       { to: "/niche", label: "Niche Scanner", icon: Radar, end: false },
       { to: "/collections", label: "Saved Collections", icon: BookMarked, end: false },
